@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СТАНЬ AI-ДИЗАЙНЕРОМ • КОНТЕНТ БУДУЩЕГО</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600&display=swap');
+
+        :root {
+            --neon-green: #00ff9f;
+            --neon-cyan: #00f0ff;
+            --neon-red: #ff0033;
+        }
+
+        * {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            overflow-x: hidden;
+        }
+
+        .cyber-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 20%, rgba(0, 255, 159, 0.15) 0%, transparent 70%),
+                linear-gradient(rgba(0, 255, 159, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 159, 0.08) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            z-index: -2;
+            animation: gridMove 25s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 80px 80px; }
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #fff;
+            animation: twinkle 3s infinite alternate;
+            z-index: -1;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        .neon-text {
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 
+                0 0 20px var(--neon-green),
+                0 0 40px var(--neon-green),
+                0 0 80px var(--neon-cyan),
+                0 0 120px var(--neon-red);
+            animation: neonFlicker 4s infinite alternate;
+        }
+
+        @keyframes neonFlicker {
+            0%, 100% { text-shadow: 0 0 20px #00ff9f, 0 0 40px #00ff9f, 0 0 80px #00f0ff; }
+            50% { text-shadow: 0 0 30px #ff0033, 0 0 60px #ff0033, 0 0 100px #00f0ff; }
+        }
+
+        .card {
+            background: linear-gradient(180deg, #1a1a1a 0%, #111111 100%);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--neon-red);
+            opacity: 0;
+            border-radius: inherit;
+            box-shadow: 0 0 30px var(--neon-red);
+            z-index: -1;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            background: linear-gradient(90deg, #ff0033, #ff3366);
+            box-shadow: 0 0 25px #ff0033;
+        }
+
+        .modal {
+            animation: modalPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalPop {
+            0% { transform: scale(0.6) translateY(100px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .glitch {
+            animation: glitch 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white relative">
+
+    <!-- ФОНОВАЯ СЕТКА И ЗВЁЗДЫ -->
+    <div class="cyber-bg"></div>
+    <div id="stars" class="fixed inset-0 pointer-events-none z-[-1]"></div>
+
+    <!-- CANVAS ДЛЯ КИБЕР-ГРИДА (как на первом изображении) -->
+    <canvas id="cyberCanvas" class="fixed inset-0 z-[-1] pointer-events-none"></canvas>
+
+    <!-- НАВИГАЦИЯ -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-black/70 backdrop-blur-xl border-b border-green-500/30">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-black font-bold text-xl">AI</div>
+                <h1 class="text-2xl font-bold tracking-widest neon-text text-green-400">FUTURE CONTENT</h1>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm uppercase tracking-widest">
+                <a href="#" class="hover:text-green-400">ПРОГРАММА</a>
+                <a href="#" class="hover:text-green-400">ПРИМЕРЫ</a>
+                <a href="#" class="hover:text-green-400">ОТЗЫВЫ</a>
+                <a href="#" class="hover:text-green-400">ЗАПИСАТЬСЯ</a>
+            </div>
+            <button onclick="enrollNow()" 
+                    class="px-8 py-3 bg-red-600 hover:bg-red-500 rounded-full font-bold text-sm tracking-widest border border-red-400 shadow-[0_0_25px_#ff0033]">
+                ЗАПУСТИТЬ КУРС
+            </button>
+        </div>
+    </nav>
+
+    <!-- ГЕРО СЕКЦИЯ — ТОЧНО В СТИЛЕ ПЕРВОГО ИЗОБРАЖЕНИЯ -->
+    <section class="relative h-screen flex items-center justify-center overflow-hidden pt-20">
+        <div class="absolute inset-0 bg-[radial-gradient(at_center,#00000088_40%,transparent)]"></div>
+        
+        <!-- Большой текст как на картинке -->
+        <div class="text-center z-10 px-6 max-w-4xl">
+            <div class="inline-block mb-6 px-8 py-2 bg-black/70 border border-cyan-400 rounded-full text-cyan-300 text-sm tracking-[4px]">
+                НЕЙРО • ДИЗАЙН • БУДУЩЕЕ
+            </div>
+            
+            <h1 class="text-6xl md:text-8xl font-black leading-none neon-text mb-4">
+                СТАНЬ<br>AI-ДИЗАЙНЕРОМ
+            </h1>
+            <p class="text-4xl md:text-6xl font-light text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-cyan-400 mb-8">
+                СОЗДАВАЙ КОНТЕНТ БУДУЩЕГО
+            </p>
+            
+            <div class="flex flex-col md:flex-row gap-4 justify-center items-center">
+                <button onclick="scrollToModules()" 
+                        class="px-12 py-6 text-xl font-bold bg-gradient-to-r from-green-500 to-cyan-500 hover:from-green-400 hover:to-cyan-400 rounded-2xl shadow-[0_0_40px_#00ff9f]">
+                    СМОТРЕТЬ ПРОГРАММУ
+                </button>
+                <button onclick="enrollNow()" 
+                        class="px-12 py-6 text-xl font-bold border-2 border-red-500 hover:border-red-400 rounded-2xl text-red-400">
+                    ЗАПУСТИТЬ ЗА 1 КЛИК
+                </button>
+            </div>
+        </div>
+
+        <!-- Неоновый круг + код (как на первом фото) -->
+        <div class="absolute right-10 bottom-20 hidden xl:block">
+            <div class="relative w-96 h-96">
+                <div class="absolute inset-0 border-4 border-cyan-400 rounded-full animate-pulse shadow-[0_0_80px_#00f0ff]"></div>
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 border border-red-500/50 rounded-full"></div>
+                <!-- Здесь можно вставить свою картинку девушки, если хочешь -->
+                <div class="absolute -top-12 right-8 text-[10px] font-mono text-green-400/70 bg-black/80 p-4 rounded-xl max-w-[220px] border border-green-500/30 leading-tight glitch">
+                    01 AI-PROMPT<br>
+                    02 MIDJOURNEY v7<br>
+                    03 RUNWAY GEN-4<br>
+                    04 SUNO v4<br>
+                    05 KLING AI 2.0
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 flex flex-col items-center text-green-400/50 text-xs tracking-widest">
+            <div class="w-px h-12 bg-gradient-to-b from-transparent via-green-400 to-transparent"></div>
+            СКРОЛЬ ВНИЗ
+        </div>
+    </section>
+
+    <!-- МОДУЛИ — КАК НА ВТОРОМ ИЗОБРАЖЕНИИ, НО БОЛЬШЕ И КРАСИВЕЕ -->
+    <section id="modules" class="max-w-7xl mx-auto px-6 pb-24">
+        <div class="text-center mb-16">
+            <div class="inline text-red-400 text-sm tracking-[6px] font-bold">ПРОГРАММА КУРСА 2026</div>
+            <h2 class="text-5xl font-bold mt-3 neon-text">10 МОДУЛЕЙ • 68 УРОКОВ</h2>
+            <p class="text-green-400 mt-4 max-w-md mx-auto">От нуля до вирусного AI-контента. Всё самое актуальное на март 2026</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="module-grid">
+            <!-- Модули генерируются JS ниже -->
+        </div>
+    </section>
+
+    <!-- МОДАЛЬНОЕ ОКНО -->
+    <div id="modal" class="fixed inset-0 bg-black/90 hidden flex items-center justify-center z-[999]">
+        <div class="modal bg-zinc-900 border border-green-500 rounded-3xl max-w-lg w-full mx-4 p-8 relative">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-4xl text-red-400 hover:text-white">×</button>
+            
+            <h3 id="modal-title" class="text-3xl font-bold mb-6 text-green-400"></h3>
+            <div id="modal-lessons" class="space-y-4 text-lg"></div>
+            
+            <div class="mt-10 flex gap-4">
+                <button onclick="closeModal()" 
+                        class="flex-1 py-5 border border-red-500 text-red-400 font-bold rounded-2xl hover:bg-red-500/10">
+                    ЗАКРЫТЬ
+                </button>
+                <button onclick="startLesson()" 
+                        class="flex-1 py-5 bg-gradient-to-r from-green-500 to-cyan-500 font-bold rounded-2xl">
+                    НАЧАТЬ УРОК →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-black border-t border-green-500/20 py-12 text-center text-xs text-green-400/60">
+        <p>© 2026 AI FUTURE LAB • Создано за 3 минуты Grok + Tailwind</p>
+        <p class="mt-2">Все права на нейро-контент защищены нейросетями</p>
+    </footer>
+
+    <script>
+        // Tailwind config
+        function initTailwind() {
+            // уже подключено через CDN
+        }
+
+        // Создаём звёзды
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 180; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}vw`;
+                star.style.top = `${Math.random() * 100}vh`;
+                star.style.animationDelay = `-${Math.random() * 3}s`;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Canvas кибер-грид (точно как на первом фото)
+        function initCyberCanvas() {
+            const canvas = document.getElementById('cyberCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            let time = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Горизонтальные линии перспективы
+                ctx.strokeStyle = 'rgba(0, 255, 159, 0.25)';
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 30; i++) {
+                    const y = canvas.height * 0.4 + (i * 28);
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(canvas.width, y + (canvas.width * 0.1));
+                    ctx.stroke();
+                }
+
+                // Вертикальные линии
+                ctx.strokeStyle = 'rgba(0, 255, 159, 0.18)';
+                for (let i = 0; i < 40; i++) {
+                    const x = (canvas.width / 40) * i;
+                    ctx.beginPath();
+                    ctx.moveTo(x, canvas.height * 0.3);
+                    ctx.lineTo(x + (canvas.width * 0.6 - x) * 0.6, canvas.height);
+                    ctx.stroke();
+                }
+
+                // Светящиеся точки
+                ctx.fillStyle = '#00ff9f';
+                for (let i = 0; i < 8; i++) {
+                    const x = (canvas.width / 2) + Math.sin(time + i) * 180;
+                    const y = (canvas.height * 0.45) + Math.cos(time + i * 2) * 80;
+                    ctx.save();
+                    ctx.shadowBlur = 30;
+                    ctx.shadowColor = '#00ff9f';
+                    ctx.fillRect(x, y, 4, 4);
+                    ctx.restore();
+                }
+
+                time += 0.015;
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Модули (как можно больше!)
+        const modulesData = [
+            { id: 1, title: "YouTube", subtitle: "Вирусные ролики с AI", lessons: 12, color: "red" },
+            { id: 2, title: "ZOOM ЭФИРЫ", subtitle: "Живые трансляции", lessons: 8, color: "red" },
+            { id: 3, title: "Модуль 1 — Введение", subtitle: "AI-дизайн с нуля", lessons: 5, color: "green" },
+            { id: 4, title: "Модуль 2 — Нейро контент", subtitle: "Генерация текста", lessons: 7, color: "green" },
+            { id: 5, title: "Модуль 3 — AI Изображения", subtitle: "Midjourney • Flux • Leonardo", lessons: 10, color: "green" },
+            { id: 6, title: "Модуль 4 — Промпт-инженерия", subtitle: "ChatGPT • Grok • Claude", lessons: 6, color: "green" },
+            { id: 7, title: "Модуль 5 — AI Видео", subtitle: "Runway • Kling • Luma", lessons: 9, color: "green" },
+            { id: 8, title: "Модуль 6 — Нейро Музыка", subtitle: "Suno • Udio • Mubert", lessons: 4, color: "green" },
+            { id: 9, title: "Модуль 7 — Соцсети", subtitle: "Вирусность 2026", lessons: 8, color: "green" },
+            { id: 10, title: "Модуль 8 — Монетизация", subtitle: "Продажи + бренд", lessons: 5, color: "green" },
+            { id: 11, title: "Модуль 9 — Персональный AI", subtitle: "Свой агент", lessons: 6, color: "green" },
+            { id: 12, title: "БОНУС — Тренды 2027", subtitle: "Что будет дальше", lessons: 3, color: "red" }
+        ];
+
+        function createModules() {
+            const container = document.getElementById('module-grid');
+            modulesData.forEach(mod => {
+                const card = document.createElement('div');
+                card.className = `card rounded-3xl overflow-hidden cursor-pointer group`;
+                card.innerHTML = `
+                    <div class="card-header px-8 py-6 text-white font-bold text-2xl flex items-center justify-between">
+                        <span>${mod.title}</span>
+                        <span class="text-xs bg-black/40 px-3 py-1 rounded-full">${mod.lessons} уроков</span>
+                    </div>
+                    <div class="px-8 py-8">
+                        <p class="text-green-400 text-xl mb-8">${mod.subtitle}</p>
+                        <button onclick="openModule(${mod.id}); event.stopImmediatePropagation()" 
+                                class="w-full py-5 text-lg font-bold border-2 border-red-500 text-red-400 hover:bg-red-500 hover:text-white rounded-2xl flex items-center justify-center gap-3">
+                            ОТКРЫТЬ МОДУЛЬ
+                            <span class="text-2xl">→</span>
+                        </button>
+                    </div>
+                `;
+                card.onclick = () => openModule(mod.id);
+                container.appendChild(card);
+            });
+        }
+
+        // Открытие модуля
+        let currentModule = null;
+        function openModule(id) {
+            currentModule = modulesData.find(m => m.id === id);
+            if (!currentModule) return;
+
+            document.getElementById('modal-title').textContent = currentModule.title;
+            
+            const lessonsHTML = `
+                <div class="bg-zinc-950 rounded-2xl p-6 space-y-6">
+                    ${Array.from({length: Math.min(5, currentModule.lessons)}, (_, i) => `
+                        <div class="flex gap-4 items-center">
+                            <div class="w-10 h-10 bg-green-500/10 text-green-400 flex items-center justify-center font-mono text-xl rounded-xl">0${i+1}</div>
+                            <div>
+                                <div class="font-semibold">Урок ${i+1}: ${currentModule.subtitle.split('•')[0]}</div>
+                                <div class="text-green-400/70 text-sm">Практика + готовый промпт</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('modal-lessons').innerHTML = lessonsHTML;
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('modal').classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function startLesson() {
+            closeModal();
+            setTimeout(() => {
+                alert('🎉 Урок запущен! (демо-режим)\n\nВ реальном курсе здесь откроется видео + интерактивный редактор');
+            }, 400);
+        }
+
+        function enrollNow() {
+            const msg = document.createElement('div');
+            msg.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#00ff9f;color:#000;padding:20px 40px;border-radius:9999px;font-weight:bold;box-shadow:0 0 50px #00ff9f;';
+            msg.textContent = '✅ Ты в курсе! Добро пожаловать в будущее!';
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 3200);
+        }
+
+        function scrollToModules() {
+            document.getElementById('modules').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Запуск всего
+        window.onload = () => {
+            createStars();
+            initCyberCanvas();
+            createModules();
+            
+            // Пасхалка — клик по заголовку в геро
+            console.log('%c🚀 Готов к созданию контента будущего?', 'color:#00ff9f; font-size:18px; font-family:Orbitron');
+        };
+    </script>
+</body>
+</html>
